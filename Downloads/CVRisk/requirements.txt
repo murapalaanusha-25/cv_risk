@@ -1,0 +1,11 @@
+flask
+pymongo
+bcrypt
+scikit-learn
+numpy
+pandas
+joblib
+shap
+lightgbm
+catboost
+xhtml2pdf

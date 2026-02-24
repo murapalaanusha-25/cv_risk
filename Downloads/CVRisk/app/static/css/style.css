@@ -1,0 +1,234 @@
+/* =========================
+   GLOBAL STYLES
+========================= */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+.navbar {
+    background-color: #2c3e50;
+    color: #ffffff;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar a {
+    color: #ffffff;
+    margin-left: 15px;
+    font-weight: 600;
+}
+
+.navbar a:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   CONTAINERS
+========================= */
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.auth-container {
+    max-width: 420px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+}
+
+/* =========================
+   HEADINGS
+========================= */
+h2, h3 {
+    color: #2c3e50;
+    margin-top: 0;
+}
+
+/* =========================
+   FORMS
+========================= */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+input, select {
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+button {
+    background-color: #007bff;
+    color: #ffffff;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* =========================
+   FLASH MESSAGES
+========================= */
+.alert {
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.alert.success {
+    background-color: #e6f4ea;
+    color: #1e7e34;
+}
+
+.alert.error {
+    background-color: #fdecea;
+    color: #b02a37;
+}
+
+/* =========================
+   TABLES (HISTORY)
+========================= */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background-color: #f0f0f0;
+}
+
+/* =========================
+   METRICS & CARDS
+========================= */
+.metrics {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.metric-card {
+    flex: 1;
+    min-width: 180px;
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    text-align: center;
+}
+
+.info-box {
+    background: #eef5ff;
+    border-left: 4px solid #1b4b72;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+/* =========================
+   RESULT HIGHLIGHTS
+========================= */
+.result-group {
+    margin-bottom: 20px;
+}
+
+.highlight {
+    background: #eef5ff;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+/* =========================
+   RISK COLORS
+========================= */
+.risk {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.risk.low {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.risk.medium {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.risk.high {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* =========================
+   RECOMMENDATIONS & INFO
+========================= */
+.recommendations li {
+    margin-bottom: 8px;
+}
+
+.info {
+    background-color: #f1f5f9;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.muted {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+/* =========================
+   DISCLAIMER
+========================= */
+.disclaimer {
+    margin-top: 25px;
+    font-size: 13px;
+    color: #6c757d;
+}

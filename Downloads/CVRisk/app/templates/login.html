@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | CVRisk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="container auth-container">
+    <h2>Login to CVRisk</h2>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">
+              {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="auth-links">
+        <p>
+            Don’t have an account?
+            <a href="{{ url_for('signup') }}">Sign Up</a>
+        </p>
+        <p>
+            <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+        </p>
+    </div>
+
+    <p class="disclaimer">
+        ⚠️ This platform provides AI-based health insights and does not replace medical advice.
+    </p>
+</div>
+
+</body>
+</html>

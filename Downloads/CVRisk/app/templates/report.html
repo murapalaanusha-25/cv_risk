@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CVRisk Report</title>
+    <style>
+        body { font-family: DejaVu Sans, Arial, Helvetica, sans-serif; color: #333; }
+        .header { text-align: center; padding: 8px 0; border-bottom: 2px solid #1b4b72; }
+        .section { margin: 12px 0; }
+        .title { color: #1b4b72; margin-bottom: 6px; }
+        .pill { display: inline-block; padding: 3px 8px; border-radius: 12px; font-weight: bold; }
+        .low { background: #d4edda; color: #155724; }
+        .medium { background: #fff3cd; color: #856404; }
+        .high { background: #f8d7da; color: #721c24; }
+        ul { margin: 6px 0; padding-left: 18px; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 4px 6px; border-bottom: 1px solid #ddd; }
+        small { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>CVRisk – Personalized Cardiovascular Risk Report</h2>
+        <small>Generated on {{ record.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+    </div>
+
+    <div class="section">
+        <h3 class="title">Summary</h3>
+        <p>
+            Risk Level:
+            <span class="pill {{ record.risk_class|lower }}">{{ record.risk_class }}</span>
+            &nbsp; | &nbsp;
+            Confidence: {{ (record.risk_probability * 100) | round(1) }}%
+        </p>
+    </div>
+
+    <div class="section">
+        <h3 class="title">Risk Probability Distribution</h3>
+        <table>
+            <tr><td>Low Risk</td><td>{{ (record.class_probabilities.Low * 100) | round(1) }}%</td></tr>
+            <tr><td>Medium Risk</td><td>{{ (record.class_probabilities.Medium * 100) | round(1) }}%</td></tr>
+            <tr><td>High Risk</td><td>{{ (record.class_probabilities.High * 100) | round(1) }}%</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3 class="title">Key Factors (SHAP)</h3>
+        <ul>
+        {% for feature, impact in record.shap_explanation.items() %}
+            <li>
+                <strong>{{ feature.replace('_', ' ').title() }}</strong> –
+                {% if impact > 0 %}increased{% else %}reduced{% endif %} risk (|impact|: {{ (impact | float | abs) | round(3) }})
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+
+    <div class="section">
+        <h3 class="title">HRV Metrics</h3>
+        <table>
+            <tr><td>RMSSD</td><td>{{ record.rmssd }} ms</td></tr>
+            <tr><td>SDNN</td><td>{{ record.sdnn }} ms</td></tr>
+            <tr><td>pNN50</td><td>{{ record.pnn50 }} %</td></tr>
+        </table>
+        <small>HRV reflects autonomic balance and recovery capacity.</small>
+    </div>
+
+    <div class="section">
+        <h3 class="title">Personalized Recommendations</h3>
+        <ul>
+            {% for rec in record.recommendations %}
+                <li>{{ rec }}</li>
+            {% endfor %}
+        </ul>
+        <small>Informational only; not a diagnosis. Consult a professional for medical advice.</small>
+    </div>
+</body>
+</html>

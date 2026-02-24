@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings | CVRisk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #223;
+      --muted: #6b7280;
+      --primary: #4f46e5;
+      --danger: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ================= NAVBAR ================= */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--card);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 50%;
+    }
+
+    .icon-btn:hover {
+      background: rgba(0,0,0,0.08);
+    }
+
+    .logout-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* ================= LAYOUT ================= */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #0f172a;
+      color: #fff;
+      padding: 18px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #e5e7eb;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      text-decoration: none;
+    }
+
+    .sidebar a.active,
+    .sidebar a:hover {
+      background: #1e293b;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px;
+      background: var(--bg);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    button[type="submit"] {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ================= TOP NAVBAR ================= -->
+<div class="topbar">
+  <h2>CVRisk Settings</h2>
+  <div class="nav-actions">
+    <button id="themeToggle" class="icon-btn" title="Toggle Theme">🌙</button>
+    <a href="{{ url_for('logout') }}">
+      <button class="logout-btn">Logout</button>
+    </a>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <h3>CVRisk</h3>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('trends') }}">Trends</a>
+    <a href="{{ url_for('analysis') }}">Analysis</a>
+    <a href="{{ url_for('history') }}">History</a>
+    <a class="active" href="{{ url_for('settings') }}">Settings</a>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <div class="container">
+
+      <div class="panel">
+        <h2>Account Settings</h2>
+        <p class="muted">Manage security and preferences. Reset password is review-safe.</p>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <h3>Reset Password (Review-Safe)</h3>
+          <p class="muted">Paste your reset token and set a new password.</p>
+
+          <form method="POST" onsubmit="return forwardReset(event)">
+            <label>Reset Token</label>
+            <input type="text" id="resetToken" required>
+
+            <label>New Password</label>
+            <input type="password" id="newPassword" required>
+
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmPassword" required>
+
+            <button type="submit">Reset Password</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+  const root = document.documentElement;
+  const key = 'cvrisk-theme';
+  const toggle = document.getElementById('themeToggle');
+
+  function applyTheme(mode) {
+    if (mode === 'system') {
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } else {
+      root.setAttribute('data-theme', mode);
+    }
+    localStorage.setItem(key, mode);
+    toggle.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+
+  const saved = localStorage.getItem(key) || 'system';
+  applyTheme(saved);
+
+  toggle.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  function forwardReset(e) {
+    e.preventDefault();
+    const t = resetToken.value.trim();
+    const p = newPassword.value;
+    const c = confirmPassword.value;
+
+    if (p !== c) return alert('Passwords do not match');
+    if (!t || t.length < 16) return alert('Invalid token');
+
+    const f = document.createElement('form');
+    f.method = 'POST';
+    f.action = `/reset_password/${encodeURIComponent(t)}`;
+
+    ['password','confirm_password'].forEach((n,i)=>{
+      const inp=document.createElement('input');
+      inp.type='hidden';
+      inp.name=n;
+      inp.value=i?c:p;
+      f.appendChild(inp);
+    });
+
+    document.body.appendChild(f);
+    f.submit();
+  }
+</script>
+
+</body>
+</html>

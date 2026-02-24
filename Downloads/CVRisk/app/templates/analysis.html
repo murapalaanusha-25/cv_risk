@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analysis | CVRisk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    /* Layout */
+    .topbar { position: sticky; top: 0; z-index: 20; background:#0b1220; color:#e5e7eb; display:flex; align-items:center; justify-content:space-between; padding:10px 16px; box-shadow:0 4px 16px rgba(0,0,0,0.2); }
+    .topbar .brand { font-weight:700; letter-spacing:.5px; }
+    .topbar .subtitle { opacity:.75; font-size:13px; }
+    .topbar .actions { display:flex; align-items:center; gap:10px; }
+    .topbar .btn { background:#111827; color:#e5e7eb; border:1px solid rgba(229,231,235,.2); padding:6px 10px; border-radius:8px; cursor:pointer; transition: all .2s; }
+    .topbar .btn:hover { transform: translateY(-1px); box-shadow:0 6px 16px rgba(0,0,0,.25); }
+    .topbar .logout { background:#ef4444; color:#fff; text-decoration:none; }
+
+    .layout { display:flex; min-height: 100vh; }
+    .sidebar { width: 240px; background:#0f172a; color:#fff; padding:18px; }
+    .sidebar h3 { margin-top:0; }
+    .sidebar a { display:block; color:#e5e7eb; padding:8px 10px; border-radius:8px; margin-bottom:6px; text-decoration:none; transition: background .2s; }
+    .sidebar a.active, .sidebar a:hover { background:#1e293b; }
+
+    .main { flex:1; padding: 24px; background:#f4f6f8; }
+    .panel { background:#fff; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,.08); padding:18px; }
+    .muted { color:#6b7280; }
+
+    /* Form */
+    form { display:block; }
+    fieldset { border:1px solid #e5e7eb; border-radius:10px; padding:16px; margin:16px 0; }
+    legend { padding:0 8px; font-weight:700; color:#1b4b72; }
+    * { box-sizing: border-box; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 16px; }
+    .grid > div { min-width: 260px; }
+    .inline { display:flex; gap:12px; align-items:center; flex-wrap: wrap; }
+    .inline label { margin-right: 6px; }
+    label { font-weight:600; display:block; margin-bottom:6px; }
+    input[type="number"], input[type="text"], input[type="password"], select { width:100%; }
+    .note { background:#f8fbff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0b1220; color:#e5e7eb; padding:8px 10px; border-radius:8px; display:inline-block; margin-top:6px; }
+    button[type=submit] { transition: transform .15s ease; }
+    button[type=submit]:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar with Theme Toggle and Logout -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand">CVRisk</div>
+      <div class="subtitle">Health Intelligence</div>
+    </div>
+    <div class="actions">
+      <button id="themeToggle" class="btn">Toggle Theme</button>
+      <a href="{{ url_for('logout') }}" class="btn logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>CVRisk</h3>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('trends') }}">Trends</a>
+      <a class="active" href="{{ url_for('analysis') }}">Analysis</a>
+      <a href="{{ url_for('history') }}">History</a>
+      <a href="{{ url_for('settings') }}">Settings</a>
+    </aside>
+
+    <main class="main">
+      <div class="panel">
+        <h2>Cardiovascular Risk Prediction</h2>
+        <p class="muted">This tool provides AI-based risk insights and is not a medical diagnosis.</p>
+
+        <form method="POST" action="{{ url_for('analysis') }}">
+          <!-- VITALS -->
+          <fieldset>
+            <legend>Vitals</legend>
+            <div class="grid">
+              <div>
+                <label>Age</label>
+                <input type="number" name="age" min="18" max="120" placeholder="Years" required>
+              </div>
+              <div>
+                <label>Sex</label>
+                <div class="inline">
+                  <label><input type="radio" name="sex" value="0" checked> Female</label>
+                  <label><input type="radio" name="sex" value="1"> Male</label>
+                </div>
+              </div>
+              <div>
+                <label>Systolic BP (mmHg)</label>
+                <input type="number" name="systolic_bp" min="80" max="200" placeholder="e.g., 120" required>
+              </div>
+              <div>
+                <label>Diastolic BP (mmHg)</label>
+                <input type="number" name="diastolic_bp" min="50" max="130" placeholder="e.g., 80" required>
+              </div>
+              <div>
+                <label>BMI</label>
+                <input type="number" name="bmi" step="0.1" min="10" max="50" placeholder="e.g., 24.5" required>
+              </div>
+            </div>
+            <div class="note" style="margin-top:8px;">
+              <strong>About Blood Pressure:</strong> Systolic is the top number (pressure when the heart beats) and Diastolic is the bottom number (pressure between beats). Both help assess strain on your cardiovascular system.
+              <br><br>
+              <strong>About BMI:</strong> Body Mass Index estimates body fat using height and weight. It helps screen for weight categories that may lead to health issues.
+              <br>
+              <span class="formula">BMI = weight (kg) / [height (m)]²</span>
+            </div>
+          </fieldset>
+
+          <!-- SLEEP & LIFESTYLE -->
+          <fieldset>
+            <legend>Sleep & Lifestyle</legend>
+            <div class="grid">
+              <div>
+                <label>Diabetes</label>
+                <div class="inline">
+                  <label><input type="radio" name="diabetes" value="0" checked> No</label>
+                  <label><input type="radio" name="diabetes" value="1"> Yes</label>
+                </div>
+              </div>
+              <div>
+                <label>Smoker (cigarettes/day)</label>
+                <input type="number" name="smoker_cigs_per_day" min="0" step="1" placeholder="e.g., 0" required>
+              </div>
+              <div>
+                <label>Sleep Duration (hours)</label>
+                <input type="number" name="sleep_duration" step="0.1" min="0" max="12" placeholder="e.g., 7.5" required>
+              </div>
+              <div>
+                <label>Sleep Quality (1–10)</label>
+                <input type="number" name="sleep_quality" min="1" max="10" placeholder="e.g., 7" required>
+              </div>
+              <div>
+                <label>Snoring / Apnea</label>
+                <div class="inline">
+                  <label><input type="radio" name="snoring_apnea" value="0" checked> No</label>
+                  <label><input type="radio" name="snoring_apnea" value="1"> Yes</label>
+                </div>
+              </div>
+              <div>
+                <label>Stress Level (1–10)</label>
+                <input type="number" name="stress_level" min="1" max="10" placeholder="e.g., 6" required>
+              </div>
+              <div>
+                <label>Evening Screen Time (hours)</label>
+                <input type="number" name="evening_screen_time" step="0.1" min="0" max="8" placeholder="e.g., 1.5" required>
+              </div>
+              <div>
+                <label>Caffeine Intake (cups/day)</label>
+                <input type="number" name="caffeine_intake" step="0.1" min="0" max="10" placeholder="e.g., 2" required>
+              </div>
+              <div>
+                <label>Alcohol Intake (units/week)</label>
+                <input type="number" name="alcohol_units_per_week" step="1" min="0" max="50" placeholder="e.g., 3">
+              </div>
+              <div>
+                <label>Physical Activity Level (1–10)</label>
+                <input type="number" name="physical_activity_level" min="1" max="10" placeholder="e.g., 6" required>
+              </div>
+              <div>
+                <label>Resting Heart Rate (bpm)</label>
+                <input type="number" name="resting_heart_rate" min="40" max="130" placeholder="e.g., 65" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- HRV -->
+          <fieldset>
+            <legend>HRV</legend>
+            <p class="muted">Heart Rate Variability (HRV) reflects how well your body adapts to stress and recovers. Higher HRV generally indicates better recovery and autonomic balance.</p>
+            <div style="margin:8px 0;">
+              <label><input type="checkbox" name="auto_hrv" checked> Automatically derive HRV from sleep & lifestyle</label>
+            </div>
+            <div class="note">
+              <h3 style="margin-top:0;">HRV Reference (Adults)</h3>
+              <ul>
+                <li>RMSSD: 30–50 ms (healthy)</li>
+                <li>SDNN: 60–100 ms (normal)</li>
+                <li>pNN50: 20–40%</li>
+              </ul>
+            </div>
+            <details style="margin-top:12px;">
+              <summary>Enter HRV manually (optional)</summary>
+              <div class="grid" style="margin-top:8px;">
+                <div>
+                  <label>RMSSD (ms)</label>
+                  <input type="number" name="rmssd" step="0.1" placeholder="e.g., 42.0">
+                </div>
+                <div>
+                  <label>SDNN (ms)</label>
+                  <input type="number" name="sdnn" step="0.1" placeholder="e.g., 65.0">
+                </div>
+                <div>
+                  <label>pNN50 (%)</label>
+                  <input type="number" name="pnn50" step="0.1" placeholder="e.g., 22.0">
+                </div>
+              </div>
+            </details>
+          </fieldset>
+
+          <div style="margin-top:16px;">
+            <button type="submit">Analyze Today’s Health</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle (global)
+    (function(){
+      const root = document.documentElement; const key='cvrisk-theme';
+      const saved = localStorage.getItem(key) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.setAttribute('data-theme', saved);
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.addEventListener('click',()=>{
+        const next = root.getAttribute('data-theme')==='dark'?'light':'dark';
+        root.setAttribute('data-theme', next); localStorage.setItem(key, next);
+      });
+    })();
+  </script>
+</body>
+</html>

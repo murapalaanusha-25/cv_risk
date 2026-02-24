@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>History Detail | CVRisk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="layout" style="display:flex; min-height:100vh;">
+  <aside class="sidebar" style="width:240px; background:#0f172a; color:#fff; padding:18px;">
+    <h3 style="margin-top:0;">CVRisk</h3>
+    <a href="{{ url_for('dashboard') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">Dashboard</a>
+    <a href="{{ url_for('trends') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">Trends</a>
+    <a href="{{ url_for('analysis') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">Analysis</a>
+    <a href="{{ url_for('history') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">History</a>
+    <a href="{{ url_for('settings') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">Settings</a>
+    <a href="{{ url_for('logout') }}" style="display:block;color:#e5e7eb;padding:8px 10px;border-radius:8px;margin-bottom:6px;">Logout</a>
+  </aside>
+  <main class="main" style="flex:1; padding:24px; background:#f4f6f8;">
+  <div class="container" style="max-width: 1100px; margin: 0 auto;">
+    <h2>Past Cardiovascular Risk Assessment</h2>
+
+    <!-- ================= BASIC INFO ================= -->
+    <p>
+        <strong>Date & Time:</strong>
+        {{ record.created_at.strftime('%d %b %Y, %I:%M %p') }}
+    </p>
+
+    <!-- ================= RISK SUMMARY ================= -->
+    <div class="result-group highlight">
+        <p>
+            <strong>Risk Level:</strong>
+            <span class="risk {{ record.risk_class|lower }}">
+                {{ record.risk_class }}
+            </span>
+        </p>
+        <p>
+            <strong>Prediction Confidence:</strong>
+            {% set prob = record.risk_probability if record.risk_probability is defined else (record.risk_score if record.risk_score is defined else None) %}
+            {% if prob is not none %}
+                {{ (prob * 100) | round(1) }}%
+            {% else %}
+                —
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- ================= RISK DISTRIBUTION ================= -->
+    <h3>Risk Probability Distribution</h3>
+    <div class="result-group">
+        <p>Low Risk: {{ (record.class_probabilities.Low * 100) | round(1) }}%</p>
+        <p>Medium Risk: {{ (record.class_probabilities.Medium * 100) | round(1) }}%</p>
+        <p>High Risk: {{ (record.class_probabilities.High * 100) | round(1) }}%</p>
+    </div>
+
+    <!-- ================= HRV ================= -->
+    <h3>Heart Rate Variability (HRV)</h3>
+    <div class="metrics">
+        <div class="metric-card">
+            <h4>RMSSD</h4>
+            <p>{{ record.rmssd }} ms</p>
+        </div>
+        <div class="metric-card">
+            <h4>SDNN</h4>
+            <p>{{ record.sdnn }} ms</p>
+        </div>
+        <div class="metric-card">
+            <h4>pNN50</h4>
+            <p>{{ record.pnn50 }} %</p>
+        </div>
+    </div>
+
+    <!-- ================= EXPLANATION ================= -->
+    <h3>Key Factors Influencing This Result</h3>
+    <ul>
+        {% for feature, impact in record.shap_explanation.items() %}
+            <li>
+                <strong>{{ feature.replace('_', ' ').title() }}</strong>
+                {% if impact > 0 %}
+                    increased cardiovascular risk
+                {% else %}
+                    reduced cardiovascular risk
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <!-- ================= RECOMMENDATIONS ================= -->
+    <h3>Personalized Recommendations</h3>
+    <ul class="recommendations">
+        {% for rec in record.recommendations %}
+            <li>{{ rec }}</li>
+        {% endfor %}
+    </ul>
+
+    <!-- ================= ACTIONS ================= -->
+    <div style="margin-top: 20px;">
+        <a href="{{ url_for('download_report', record_id=record._id) }}">
+            <button>Download PDF Report</button>
+        </a>
+    </div>
+
+    <p class="disclaimer">
+        ⚠️ This assessment is for informational purposes only and does not replace professional medical advice.
+    </p>
+</div>
+  </main>
+</div>
+
+</body>
+</html>

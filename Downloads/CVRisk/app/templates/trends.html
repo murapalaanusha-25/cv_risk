@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trends | CVRisk</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #223;
+  --muted: #6b7280;
+  --primary: #1b4b72;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #111827;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+/* ---------- TOP BAR ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+}
+
+.topbar h2 {
+  margin: 0;
+  color: var(--primary);
+}
+
+.nav-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+}
+
+.logout-btn {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ---------- LAYOUT ---------- */
+.layout {
+  display: flex;
+  min-height: calc(100vh - 64px);
+}
+
+.sidebar {
+  width: 240px;
+  background: #0f172a;
+  padding: 18px;
+}
+
+.sidebar a {
+  display: block;
+  color: #e5e7eb;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  text-decoration: none;
+}
+
+.sidebar a.active,
+.sidebar a:hover {
+  background: #1e293b;
+}
+
+.main {
+  flex: 1;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.panel {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+  padding: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px,1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- CANVAS (NO BLUR) ---------- */
+.chart-wrap {
+  position: relative;
+  height: 300px;
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <h2>Health Trends</h2>
+  <div class="nav-actions">
+    <button id="themeToggle" class="icon-btn">🌙</button>
+    <a href="{{ url_for('logout') }}"><button class="logout-btn">Logout</button></a>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <h3 style="color:#fff;">CVRisk</h3>
+  <a href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a class="active" href="{{ url_for('trends') }}">Trends</a>
+  <a href="{{ url_for('analysis') }}">Analysis</a>
+  <a href="{{ url_for('history') }}">History</a>
+  <a href="{{ url_for('settings') }}">Settings</a>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+<div class="container">
+
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center;">
+  <div>
+    <h2 style="margin:0;">Health Trends</h2>
+    <p class="muted">Track cardiovascular risk, HRV and sleep over time</p>
+  </div>
+  <form method="GET">
+    <select name="days" onchange="this.form.submit()">
+      <option value="7" {{ 'selected' if trend_days == 7 else '' }}>Last 7 Days</option>
+      <option value="14" {{ 'selected' if trend_days == 14 else '' }}>Last 14 Days</option>
+      <option value="30" {{ 'selected' if trend_days == 30 else '' }}>Last 30 Days</option>
+    </select>
+  </form>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h3>Risk Probability (%)</h3>
+    <div class="chart-wrap">
+      <canvas id="riskChart"></canvas>
+    </div>
+    <p class="muted">Lower and stable trends indicate improvement.</p>
+  </div>
+
+  <div class="panel">
+    <h3>HRV Metrics</h3>
+    <div class="chart-wrap">
+      <canvas id="hrvChart"></canvas>
+    </div>
+    <p class="muted">Higher HRV reflects better autonomic balance.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Sleep Trends</h3>
+    <div class="chart-wrap">
+      <canvas id="sleepChart"></canvas>
+    </div>
+    <p class="muted">Consistent sleep improves recovery.</p>
+  </div>
+</div>
+
+</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* ---------- CHART GLOBAL FIX (CRISP) ---------- */
+Chart.defaults.devicePixelRatio = window.devicePixelRatio || 1;
+Chart.defaults.font.family = "system-ui, sans-serif";
+Chart.defaults.font.size = 13;
+Chart.defaults.color = "#374151";
+
+/* ---------- THEME ---------- */
+const root = document.documentElement;
+const key = 'cvrisk-theme';
+const toggle = document.getElementById('themeToggle');
+
+const saved = localStorage.getItem(key) || 'light';
+root.setAttribute('data-theme', saved);
+toggle.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+toggle.onclick = () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem(key, next);
+  toggle.textContent = next === 'dark' ? '☀️' : '🌙';
+};
+
+/* ---------- DATA FROM BACKEND ---------- */
+const riskTrend = {{ risk_trend | tojson | safe }};
+const hrvTrend = {{ hrv_trend | tojson | safe }};
+const sleepTrend = {{ sleep_trend | tojson | safe }};
+
+/* ---------- RISK CHART ---------- */
+if (riskTrend.length) {
+new Chart(riskChart, {
+  type: 'line',
+  data: {
+    labels: riskTrend.map(d => d.date),
+    datasets: [{
+      label: 'Risk %',
+      data: riskTrend.map(d => d.value),
+      borderColor: '#0284c7',
+      backgroundColor: 'rgba(2,132,199,0.15)',
+      borderWidth: 3,
+      pointRadius: 3,
+      fill: true,
+      tension: 0.35
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: { min: 0, max: 100 },
+      x: { grid: { display: false } }
+    }
+  }
+});
+}
+
+/* ---------- HRV CHART ---------- */
+if (hrvTrend.length) {
+new Chart(hrvChart, {
+  type: 'line',
+  data: {
+    labels: hrvTrend.map(d => d.date),
+    datasets: [
+      { label: 'RMSSD', data: hrvTrend.map(d => d.rmssd), borderColor: '#2563eb', borderWidth: 2.5 },
+      { label: 'SDNN', data: hrvTrend.map(d => d.sdnn), borderColor: '#16a34a', borderWidth: 2.5 },
+      { label: 'pNN50', data: hrvTrend.map(d => d.pnn50), borderColor: '#dc2626', borderWidth: 2.5 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+}
+
+/* ---------- SLEEP CHART ---------- */
+if (sleepTrend.length) {
+new Chart(sleepChart, {
+  type: 'line',
+  data: {
+    labels: sleepTrend.map(d => d.date),
+    datasets: [
+      { label: 'Duration (h)', data: sleepTrend.map(d => d.duration), borderColor: '#7c3aed', borderWidth: 2.5 },
+      { label: 'Quality', data: sleepTrend.map(d => d.quality), borderColor: '#f59e0b', borderWidth: 2.5 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+}
+</script>
+
+</body>
+</html>
